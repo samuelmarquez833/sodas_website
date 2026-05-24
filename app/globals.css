@@ -2,26 +2,468 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Design tokens ─── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --pink: #FF8FAB;
+  --sp: #00E5FF;
+  --td: #C6FF00;
+  --ds: #7C4DFF;
+  --es: #FF1744;
+  --black: #0A0A0A;
+  --muted: rgba(10,10,10,0.45);
+  --glass: rgba(255,255,255,0.22);
+  --glass-border: rgba(10,10,10,0.08);
+
+  /* ── Frame inset (snap-wrap offset) ── */
+  --frame-inset: 1.1vw;
+
+  /* ── Hero tokens ── */
+  --h-ghost: 13vw;
+  --h-ghost-color: rgba(255,255,255,0.08);
+  --h-marquee: 1.1vw;
+  --h-no01: 6vw;
+  --h-label: 1.3vw;
+  --h-sublabel: 1.1vw;
+  --h-counter: 3vw;
+  --h-counter-sm: 1.5vw;
+  --h-scroll: 0.75vw;
+  --h-scroll-icon: 1.5vw;
+  --h-scroll-gap: 0.5vw;
+  --h-divline: 0.07vw;
+
+  /* ── Navbar tokens ── */
+  --nav-logo-size: 2.5vw;
+  --nav-logo-a: 1.25vw;
+  --nav-btn-fs: 0.8vw;
+  --nav-link-fs: 0.8vw;
+  --nav-muted-fs: 0.7vw;
+  --nav-pill-sz: 2vw;
+  --nav-pill-a: 1vw;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ─── Reset ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  height: 100%;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+  overflow: hidden;
+  cursor: none;
+  background: #FF6B9D;
+  font-family: var(--font-inter), sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; }
+
+/* ─── Scroll container — fixed window, pink frame shows around it ─── */
+.snap-wrap {
+  position: fixed;
+  top: 1.1vw;
+  left: 1.1vw;
+  right: 1.1vw;
+  bottom: 1.1vw;
+  border-radius: 1.4vw;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+.snap-sec {
+  height: 100vh;
+  width: 100vw;
+  position: relative;
+  overflow: hidden;
+  background: #0A0A0A;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* ─── Custom cursor ─── */
+.cursor {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  will-change: transform, left, top;
+  transition: background-color 0.25s ease, width 0.2s ease, height 0.2s ease;
+}
+
+.cursor-dot {
+  position: fixed;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #000;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+
+/* ─── Floating navbar ─── */
+.navbar-pill {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: rgba(255,255,255,0.22);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(10,10,10,0.08);
+  border-radius: 999px;
+  padding: 8px 10px 8px 16px;
+  white-space: nowrap;
+}
+
+/* ─── Page loader ─── */
+.loader-root {
+  position: fixed;
+  inset: 0;
+  background: #FF6B9D;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── Typography ─── */
+.bebas { font-family: var(--font-bebas), 'Arial Narrow', sans-serif; }
+.mono  { font-family: var(--font-ibm-plex-mono), monospace; }
+.inter { font-family: var(--font-inter), sans-serif; }
+
+/* ─── Feature badge ─── */
+.feature-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 2px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+/* ─── Flavor dot selector ─── */
+.flavor-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.flavor-dot.active {
+  transform: scale(1.4);
+}
+
+/* ─── Can pedestal ─── */
+.pedestal {
+  width: 70px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(10,10,10,0.08);
+  filter: blur(2px);
+}
+
+/* ─── Quantity control ─── */
+.qty-btn {
+  width: 2.5vw;
+  height: 2.5vw;
+  border-radius: 0.55vw;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.08);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: none;
+  transition: background 0.2s ease, transform 0.15s ease;
+  font-size: 1.2vw;
+  font-weight: 600;
+}
+.qty-btn:hover { background: rgba(255,255,255,0.15); transform: scale(1.08); }
+
+/* ─── Magnetic button ─── */
+.mag-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 48px;
+  border-radius: 999px;
+  background: #FF6B9D;
+  color: #0A0A0A;
+  font-family: var(--font-bebas), sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.12em;
+  cursor: none;
+  overflow: hidden;
+  border: none;
+  transition: color 0.3s ease;
+}
+
+.mag-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 25%, rgba(255,255,255,0.12) 50%, transparent 75%);
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  transition: background-position 0.6s ease;
+}
+.mag-btn:hover::before { background-position: -100% 0; }
+
+/* ─── Price toggle ─── */
+.price-pill {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: rgba(255,255,255,0.06);
+  border-radius: 999px;
+  padding: 4px;
+}
+.price-pill-opt {
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: none;
+  color: rgba(255,255,255,0.5);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.price-pill-opt.active {
+  background: rgba(255,255,255,0.15);
+  color: #FFFFFF;
+}
+
+/* ─── Section nav dots (right side) ─── */
+.sec-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  cursor: none;
+}
+
+/* ─── Glow blob ─── */
+.glow-blob {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(80px);
+  opacity: 0.12;
+}
+
+/* ─── Show on mobile only ─── */
+.show-mobile { display: none !important; }
+.show-mobile-only { display: none; }
+
+/* ─── Hero ghost text ─── */
+.hero-ghost-text { color: var(--h-ghost-color); }
+
+/* ─── Hero marquee wrapper ─── */
+.hero-marquee-wrap {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(calc(-50% + 11vw));
+  overflow: hidden;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ─── Hero separator ─── */
+.hero-separator {
+  position: absolute;
+  bottom: calc(14% + 6vh);
+  left: 4vw;
+  right: 4vw;
+  z-index: 20;
+  height: 1px;
+  background: rgba(255,255,255,0.08);
+  pointer-events: none;
+}
+
+/* ─── Confetti canvas ─── */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4000;
+}
+
+/* ─── Scroll indicator ─── */
+@keyframes scrollBounce {
+  0%,100% { transform: translateY(0); opacity: 1; }
+  50%      { transform: translateY(6px); opacity: 0.5; }
+}
+.scroll-bounce { animation: scrollBounce 1.6s ease-in-out infinite; }
+
+/* ─── Marquee ticker ─── */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee 20s linear infinite; }
+
+/* ─── Can wrapper — GSAP moves this via transform ─── */
+
+.can-wrapper {
+  position: fixed;
+  width: clamp(160px, 34vw, 480px);
+  height: clamp(160px, 34vw, 480px);
+  top: 0;
+  left: 0;
+  z-index: 5;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@media (max-width: 768px) {
+  .can-wrapper {
+    width: 46vw;
+    height: 46vw;
+  }
+}
+
+/* ── Tablet tokens (768–1200px) — pure vw, larger for readability ── */
+@media (max-width: 1200px) {
+  :root {
+    --h-marquee: 1.3vw;
+    --h-no01: 6.5vw;
+    --h-label: 1.4vw;
+    --h-sublabel: 1.2vw;
+    --h-counter: 3.5vw;
+    --h-counter-sm: 1.8vw;
+    --h-scroll: 1vw;
+    --h-scroll-icon: 2vw;
+    --h-scroll-gap: 0.8vw;
+    --nav-logo-size: 4vw;
+    --nav-logo-a: 2vw;
+    --nav-btn-fs: 1.3vw;
+    --nav-link-fs: 1.2vw;
+    --nav-muted-fs: 1vw;
+    --nav-pill-sz: 2.5vw;
+    --nav-pill-a: 1.2vw;
+  }
+}
+
+@media (max-width: 768px) {
+  /* ── Mobile tokens — pure vw, proportional at all mobile widths ── */
+  :root {
+    --h-ghost: 18vw;
+    --h-ghost-color: rgba(255,255,255,0.2);
+    --h-marquee: 2vw;
+    --h-no01: 11vw;
+    --h-label: 3.5vw;
+    --h-sublabel: 3vw;
+    --h-counter: 8vw;
+    --h-counter-sm: 4vw;
+    --h-scroll: 2.5vw;
+    --h-scroll-icon: 5vw;
+    --h-scroll-gap: 2vw;
+    --h-divline: 0.4vw;
+    --nav-logo-size: 10vw;
+    --nav-logo-a: 5vw;
+    --nav-btn-fs: 3.5vw;
+  }
+
+  .hide-mobile { display: none !important; }
+  .show-mobile-only { display: flex !important; }
+
+  .features-bg-num { font-size: 40vw !important; }
+
+  --frame-inset: 1.25vw;
+
+  .snap-wrap {
+    top: 1.25vw;
+    left: 1.25vw;
+    right: 1.25vw;
+    bottom: 1.25vw;
+    border-radius: 1.9vw;
+  }
+
+
+  .hero-marquee-wrap {
+    top: 68% !important;
+    transform: none !important;
+  }
+
+  .hero-separator {
+    bottom: 28% !important;
+  }
+
+  .hero-bottom-row {
+    bottom: 18% !important;
+    padding-inline: 5vw !important;
+  }
+
+  .hero-scroll-wrap {
+    bottom: 8% !important;
+  }
+
+  .purchase-left {
+    width: 100% !important;
+    padding-left: 6vw !important;
+    padding-right: 6vw !important;
+    padding-top: 12vh !important;
+    justify-content: flex-start !important;
+    overflow-y: auto;
+  }
+
+  .features-title-block { top: 14% !important; }
+  .sec-dots-wrap { right: 3vw !important; }
+  .mag-btn { padding: 3vw 8vw !important; font-size: 4vw !important; }
+
+  .qty-btn {
+    width: 7vw !important;
+    height: 7vw !important;
+    font-size: 3.5vw !important;
+    border-radius: 1.5vw !important;
+  }
+}
+
+/* ─── Flavors section — mobile/tablet pedestal scene ─── */
+.flavors-mobile-scene {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .flavors-section { background-image: none !important; }
+  .flavors-mobile-scene { display: block; }
+  .show-mobile-only { display: flex !important; }
+}
+
+@media (min-width: 769px) {
+  .flavors-mobile-scene { display: none; }
+}
+
+@media (max-width: 1024px) {
+  .hero-bottom {
+    bottom: 6% !important;
+    gap: 12px !important;
   }
 }
